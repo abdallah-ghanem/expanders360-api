@@ -23,6 +23,29 @@ export class UsersService {
     return this.usersRepository.findOne({ where: { id } });
   }
 
+  async createUser(payload: { name: string; email: string; password: string; role?: string }) {
+  const salt = await bcrypt.genSalt(10);
+  const hash = await bcrypt.hash(payload.password, salt);
+
+  const role = payload.role === 'admin' ? UserRole.ADMIN : UserRole.CLIENT;
+
+  const user = this.usersRepository.create({
+    name: payload.name,
+    email: payload.email,
+    password_hash: hash,
+    role,
+  });
+
+  const savedUser = await this.usersRepository.save(user);
+
+  if (savedUser.role === UserRole.CLIENT) {
+    await this.createClientRecord(savedUser);
+  }
+
+  return savedUser;
+}
+
+
   async createClient(payload: { name: string; email: string; password: string }) {
     const salt = await bcrypt.genSalt(10);
     const hash = await bcrypt.hash(payload.password, salt);

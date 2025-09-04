@@ -10,11 +10,12 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { User } from './users/user.entity';
 import { Project } from './projects/projects.entity';
-import { Vendor } from './vendors/vendors.entity';
+import { Vendor } from './vendors/vendor.entity';
 import { Match } from './matches/matches.entity';
 import { Client } from './clients/clients.entity';
 import { ProjectsModule } from './projects/projects.module';
 import { HealthController } from './health/health.controller';
+import { VendorsModule } from './vendors/vendors.module';
 @Module({
   imports: [
     // Load environment variables first
@@ -54,6 +55,7 @@ import { HealthController } from './health/health.controller';
     UsersModule,
     DocsModule,
     ProjectsModule,
+    VendorsModule,
   ],
   controllers: [AppController,HealthController],
   providers: [AppService],

@@ -7,7 +7,7 @@ import {
   CreateDateColumn,
 } from 'typeorm';
 import { Project } from '../projects/projects.entity';
-import { Vendor } from '../vendors/vendors.entity';
+import { Vendor } from '../vendors/vendor.entity';
 
 @Entity('matches')
 @Unique(['project', 'vendor'])

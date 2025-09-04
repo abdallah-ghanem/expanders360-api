@@ -13,19 +13,24 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.usersService.findByEmail(dto.email);
-    if (existing) throw new UnauthorizedException('Email already exists');
+  const existing = await this.usersService.findByEmail(dto.email);
+  if (existing) throw new UnauthorizedException('Email already exists');
 
-    const user = await this.usersService.createClient(dto);
+  // خلي الـ role الافتراضي client لو مش متبعتش
+  const role = dto.role || UserRole.CLIENT;
 
-    // لو role = client، سجل في جدول clients
-    if (user.role === UserRole.CLIENT) {
-      await this.usersService.createClientRecord(user); // ✅ UsersService يجب أن تحتوي على هذه الدالة
-    }
+  // هنا هنسميها createUser بدل createClient
+  const user = await this.usersService.createUser({ ...dto, role });
 
-    const payload = { sub: user.id, email: user.email, role: user.role };
-    return { access_token: this.jwtService.sign(payload) };
+  // لو role = client → اعمل record في جدول clients
+  if (role === UserRole.CLIENT) {
+    await this.usersService.createClientRecord(user);
   }
+
+  const payload = { sub: user.id, email: user.email, role: user.role };
+  return { access_token: this.jwtService.sign(payload) };
+}
+
 
   async login(dto: LoginDto) {
     const user = await this.usersService.validatePassword(dto.email, dto.password);

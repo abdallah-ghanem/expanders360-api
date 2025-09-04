@@ -1,4 +1,4 @@
-import { IsString, IsEmail, MinLength } from 'class-validator';
+import { IsString, IsEmail, MinLength, IsOptional, IsIn } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class RegisterDto {
@@ -23,4 +23,14 @@ export class RegisterDto {
   })
   @MinLength(6)
   password: string;
+
+  @ApiProperty({
+    example: 'client',
+    description: 'Role of the user (client or admin)',
+    required: false,
+    default: 'client',
+  })
+  @IsOptional()
+  @IsIn(['client', 'admin'])
+  role?: string;
 }
